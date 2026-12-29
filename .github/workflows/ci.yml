@@ -1,4 +1,4 @@
-name: PVAL CI
+﻿name: PVAL CI
 
 on:
   push:
@@ -40,6 +40,8 @@ jobs:
         run: npx prisma generate
       - name: Apply database migrations
         run: npx prisma migrate deploy
+      - name: Seed demo data
+        run: npx prisma db seed
       - name: Run unit tests with coverage
         run: npx nx test api --coverage --runInBand
       - name: Start API server
@@ -68,3 +70,4 @@ jobs:
             newman-main-results.xml
             newman-data-driven-results.xml
           if-no-files-found: warn
+
