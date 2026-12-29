@@ -152,6 +152,30 @@ export const updateUser = async (userPayload: any, id: number) => {
   const { email, username, password, image, bio } = userPayload;
   let hashedPassword;
 
+  if (email) {
+    const existingEmail = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existingEmail && existingEmail.id !== id) {
+      throw new HttpException(422, {
+        errors: { email: ['has already been taken'] },
+      });
+    }
+  }
+
+  if (username) {
+    const existingUsername = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+    if (existingUsername && existingUsername.id !== id) {
+      throw new HttpException(422, {
+        errors: { username: ['has already been taken'] },
+      });
+    }
+  }
+
   if (password) {
     hashedPassword = await bcrypt.hash(password, 10);
   }
