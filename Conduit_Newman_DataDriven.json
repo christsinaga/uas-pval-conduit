@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "Conduit API - Newman Data Driven & JSON Schema",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register user from CSV",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"{{username}}\",\"email\":\"{{email}}\",\"password\":\"{{password}}\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Register returns 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Register response time under 2000ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+              "const schema = { type: 'object', required: ['user'], properties: { user: { type: 'object', required: ['username','email','token'], properties: { username: {type:'string'}, email: {type:'string'}, token: {type:'string'}, bio: {type:['string','null']}, image: {type:['string','null']} } } } };",
+              "pm.test('Register response matches JSON schema', function () { pm.response.to.have.jsonSchema(schema); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('createdEmail', pm.response.json().user.email); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login user from CSV",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base}}/users/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Login response contains token', function () { pm.expect(pm.response.json().user.token).to.be.a('string').and.not.empty; });",
+              "pm.test('Login response time under 2000ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

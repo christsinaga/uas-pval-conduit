@@ -1,4 +1,4 @@
-name: API CI
+name: PVAL CI
 
 on:
   push:
@@ -7,31 +7,64 @@ on:
   workflow_dispatch:
 
 jobs:
-  unit-test:
+  test-and-api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: conduit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d conduit"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/conduit?schema=public
+      JWT_SECRET: ci-test-secret-change-me
+      NODE_ENV: test
+      PORT: 3000
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Generate Prisma Client
         run: npx prisma generate
-
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
       - name: Run unit tests with coverage
-        run: npx nx test api --coverage
-
-      - name: Upload coverage report
+        run: npx nx test api --coverage --runInBand
+      - name: Start API server
+        run: |
+          nohup npx nx serve api > /tmp/conduit-api.log 2>&1 &
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+              echo "API is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/conduit-api.log
+          exit 1
+      - name: Run main Postman collection with Newman
+        run: npx --yes newman run ./Conduit_API_Modul_B_D.json --env-var base=http://127.0.0.1:3000/api --reporters cli,junit --reporter-junit-export newman-main-results.xml
+      - name: Run CSV data-driven and JSON Schema tests
+        run: npx --yes newman run ./Conduit_Newman_DataDriven.json --iteration-data ./Newman_DataDriven_Auth.csv --env-var base=http://127.0.0.1:3000/api --reporters cli,junit --reporter-junit-export newman-data-driven-results.xml
+      - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: api-coverage-report
-          path: coverage/api/
+          name: pval-ci-reports
+          path: |
+            coverage/api/
+            newman-main-results.xml
+            newman-data-driven-results.xml
           if-no-files-found: warn

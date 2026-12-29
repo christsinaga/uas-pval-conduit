@@ -1,0 +1,2025 @@
+{
+  "info": {
+    "name": "Conduit API - Modul B dan D",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "SETUP 0 - buat nilai unik",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"uniq\", String(Date.now()));",
+              "pm.collectionVariables.set(\"userA\",\"budi\"+pm.collectionVariables.get(\"uniq\"));",
+              "pm.collectionVariables.set(\"userB\",\"sinta\"+pm.collectionVariables.get(\"uniq\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/tags",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "tags"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-01 Registrasi valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 201\", function () { pm.expect(pm.response.code === 201).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada token JWT\", function () { pm.expect(j.user.token).to.be.a(\"string\"); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.user) { pm.collectionVariables.set(\"tokenA\", j.user.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"{{userA}}\",\"email\":\"{{userA}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-02 Registrasi email kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"x{{uniq}}\",\"email\":\"\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-03 Registrasi username kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"\",\"email\":\"y{{uniq}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-04 Registrasi password kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"z{{uniq}}\",\"email\":\"z{{uniq}}@test.com\",\"password\":\"\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-05 Registrasi email duplikat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"dup{{uniq}}\",\"email\":\"{{userA}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-06 Registrasi format email salah",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"fe{{uniq}}\",\"email\":\"budi\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-07 Registrasi password 1 karakter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 201 (password non-empty diterima oleh implementasi saat ini)\", function () { pm.expect(pm.response.code).to.eql(201); });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "pm.test(\"Response memiliki user dan token\", function () { var j = pm.response.json(); pm.expect(j).to.have.property(\"user\"); pm.expect(j.user).to.have.property(\"token\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"pw{{uniq}}\",\"email\":\"pw{{uniq}}@test.com\",\"password\":\"a\"}}"
+        }
+      }
+    },
+    {
+      "name": "SETUP 1 - registrasi user B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 201\", function () { pm.expect(pm.response.code === 201).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.user) { pm.collectionVariables.set(\"tokenB\", j.user.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"username\":\"{{userB}}\",\"email\":\"{{userB}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-08 Login valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada token JWT\", function () { pm.expect(j.user.token).to.be.a(\"string\"); });",
+              "var jj = pm.response.json(); if (jj.user) { pm.collectionVariables.set(\"tokenA\", jj.user.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"{{userA}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-09 Login password salah",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 403\", function () { pm.expect(pm.response.code === 403).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"{{userA}}@test.com\",\"password\":\"salah\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-10 Login email tidak terdaftar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 403\", function () { pm.expect(pm.response.code === 403).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"tidakada{{uniq}}@test.com\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-11 Login email kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/users/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"\",\"password\":\"Pass1234\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-12 Lihat user tanpa token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 401\", function () { pm.expect(pm.response.code === 401).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-13 Lihat user dengan token valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Username sesuai\", function () { pm.expect(j.user.username).to.eql(pm.collectionVariables.get(\"userA\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-14 Lihat user dengan token palsu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 401\", function () { pm.expect(pm.response.code === 401).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token abc.def.ghi"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-15 Ubah bio user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Bio berubah\", function () { pm.expect(j.user.bio).to.eql(\"Halo dunia\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"bio\":\"Halo dunia\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-16 Ubah email jadi email milik user lain",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"email\":\"{{userB}}@test.com\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-17 Ubah user tanpa token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 401\", function () { pm.expect(pm.response.code === 401).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/user",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "user"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user\":{\"bio\":\"x\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-18 Lihat profil yang ada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Username profil sesuai\", function () { pm.expect(j.profile.username).to.eql(pm.collectionVariables.get(\"userA\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/{{userA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "{{userA}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-19 Lihat profil tidak ada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 404\", function () { pm.expect(pm.response.code === 404).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/tidakada{{uniq}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "tidakada{{uniq}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-20 Follow user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"following true\", function () { pm.expect(j.profile.following).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/{{userB}}/follow",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "{{userB}}",
+            "follow"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-21 Follow user yang sudah di-follow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"following tetap true\", function () { pm.expect(j.profile.following).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/{{userB}}/follow",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "{{userB}}",
+            "follow"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-22 Unfollow user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"following false\", function () { pm.expect(j.profile.following).to.be.false; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/{{userB}}/follow",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "{{userB}}",
+            "follow"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SETUP 2 - A follow B lagi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/profiles/{{userB}}/follow",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "profiles",
+            "{{userB}}",
+            "follow"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SETUP 3 - B membuat artikel bertag uji",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200 atau 201\", function () { pm.expect(pm.response.code === 200 || pm.response.code === 201).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.article) { pm.collectionVariables.set(\"slugB\", j.article.slug); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"title\":\"Artikel B {{uniq}}\",\"description\":\"desk B\",\"body\":\"isi B\",\"tagList\":[\"uji\"]}}"
+        }
+      }
+    },
+    {
+      "name": "TC-23 Daftar artikel (login) tanpa parameter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada artikel, maksimal 10, ada articlesCount\", function () { pm.expect(j.articles.length).to.be.within(1, 10); pm.expect(j).to.have.property(\"articlesCount\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-24 Daftar artikel (login) limit=1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Tepat 1 artikel\", function () { pm.expect(j.articles.length).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles?limit=1",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-25 Filter artikel by tag (login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada hasil dan semua bertag uji\", function () { pm.expect(j.articles.length).to.be.above(0); j.articles.forEach(function (a) { pm.expect(a.tagList).to.include(\"uji\"); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles?tag=uji",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ],
+          "query": [
+            {
+              "key": "tag",
+              "value": "uji"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-26 Offset melebihi jumlah artikel (login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Daftar kosong padahal articlesCount > 0\", function () { pm.expect(j.articlesCount).to.be.above(0); pm.expect(j.articles.length).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles?offset=9999",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ],
+          "query": [
+            {
+              "key": "offset",
+              "value": "9999"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-27 Feed dari user yang di-follow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Feed berisi artikel B\", function () { var s = j.articles.map(function (a) { return a.slug; }); pm.expect(s).to.include(pm.collectionVariables.get(\"slugB\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/feed",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "feed"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-28 Buat artikel valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 201\", function () { pm.expect(pm.response.code === 201).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada slug\", function () { pm.expect(j.article.slug).to.be.a(\"string\"); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.article) { pm.collectionVariables.set(\"slugA\", j.article.slug); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"title\":\"Artikel A {{uniq}}\",\"description\":\"desk A\",\"body\":\"isi A\",\"tagList\":[\"uji\"]}}"
+        }
+      }
+    },
+    {
+      "name": "TC-29 Buat artikel title kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"title\":\"\",\"description\":\"d\",\"body\":\"b\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-30 Buat artikel body kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"title\":\"T {{uniq}}\",\"description\":\"d\",\"body\":\"\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-31 Buat artikel title duplikat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"title\":\"Artikel A {{uniq}}\",\"description\":\"d\",\"body\":\"b\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-32 Detail artikel yang ada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Slug sesuai\", function () { pm.expect(j.article.slug).to.eql(pm.collectionVariables.get(\"slugA\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-33 Detail artikel tidak ada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 404\", function () { pm.expect(pm.response.code === 404).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/tidak-ada-{{uniq}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "tidak-ada-{{uniq}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-34 Ubah artikel oleh pemilik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Deskripsi berubah\", function () { pm.expect(j.article.description).to.eql(\"deskripsi diubah\"); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.article) { pm.collectionVariables.set(\"slugA\", j.article.slug); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"description\":\"deskripsi diubah\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-35 Ubah artikel oleh bukan pemilik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 403\", function () { pm.expect(pm.response.code === 403).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"article\":{\"description\":\"diretas\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-38 Lihat komentar artikel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"comments berupa array\", function () { pm.expect(j.comments).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/comments",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "comments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-39 Tambah komentar valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200 atau 201\", function () { pm.expect(pm.response.code === 200 || pm.response.code === 201).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "if (j.comment) { pm.collectionVariables.set(\"commentId\", j.comment.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/comments",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "comments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"comment\":{\"body\":\"Bagus!\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-40 Tambah komentar body kosong",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 422\", function () { pm.expect(pm.response.code === 422).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/comments",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "comments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"comment\":{\"body\":\"\"}}"
+        }
+      }
+    },
+    {
+      "name": "TC-41 Hapus komentar milik orang lain",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 404 untuk komentar yang bukan milik pengguna (ownership-scoped lookup)\", function () { pm.expect(pm.response.code).to.eql(404); });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/comments/{{commentId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "comments",
+            "{{commentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-42 Favoritkan artikel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"favorited true\", function () { pm.expect(j.article.favorited).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/favorite",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "favorite"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-43 Batalkan favorit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"favorited false\", function () { pm.expect(j.article.favorited).to.be.false; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}/favorite",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}",
+            "favorite"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-44 Daftar tag (login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "pm.test(\"tags berupa array dengan maksimal 10 tag\", function () { var j = pm.response.json(); pm.expect(j.tags).to.be.an(\"array\"); pm.expect(j.tags.length).to.be.at.most(10); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/tags",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "tags"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-45 Daftar artikel tanpa login (publik)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code === 200).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "var j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+              "pm.test(\"Ada artikel pada daftar publik\", function () { pm.expect(j.articles.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-46 Daftar tag tanpa login (publik)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "pm.test(\"Daftar publik mengembalikan array maksimal 10 tag\", function () { var j = pm.response.json(); pm.expect(j.tags).to.be.an(\"array\"); pm.expect(j.tags.length).to.be.at.most(10); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/tags",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "tags"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-37 Hapus artikel oleh bukan pemilik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 403\", function () { pm.expect(pm.response.code === 403).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenB}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-36 Hapus artikel oleh pemilik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 200 atau 204\", function () { pm.expect(pm.response.code === 200 || pm.response.code === 204).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenA}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-36b Artikel terhapus (cek GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code 404\", function () { pm.expect(pm.response.code === 404).to.be.true; });",
+              "pm.test(\"Response time < 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/articles/{{slugA}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "articles",
+            "{{slugA}}"
+          ]
+        }
+      }
+    }
+  ]
+}

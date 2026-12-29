@@ -227,6 +227,17 @@ describe('AuthService', () => {
   });
 
   describe('updateUser', () => {
+    test('should reject an email already used by another user', async () => {
+      prismaMock.user.findUnique.mockResolvedValueOnce({ id: 999 } as any);
+      await expect(
+        updateUser({ email: 'taken@example.com' }, 123),
+      ).rejects.toMatchObject({
+        errorCode: 422,
+        message: { errors: { email: ['has already been taken'] } },
+      });
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+    });
+
     test('should allow keeping the current user email', async () => {
       prismaMock.user.findUnique.mockResolvedValueOnce({ id: 123 } as any);
       prismaMock.user.update.mockResolvedValue({
@@ -291,6 +302,12 @@ describe('AuthService additional branch coverage', () => {
     expect(db.user.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ bio: 'Bio', image: 'https://example.com/a.png', demo: true }),
     }));
+  });
+
+  test('updateUser rejects a username already used by another user', async () => {
+    db.user.findUnique.mockResolvedValueOnce({ id: 99 } as any);
+    await expect(updateUser({ username: 'taken' }, 23)).rejects.toMatchObject({ errorCode: 422 });
+    expect(db.user.update).not.toHaveBeenCalled();
   });
 
   test('updateUser updates only supplied profile fields when password is omitted', async () => {
