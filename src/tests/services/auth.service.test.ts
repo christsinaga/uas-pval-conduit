@@ -1,6 +1,9 @@
 import * as bcrypt from 'bcryptjs';
-import { createUser, getCurrentUser, login, updateUser } from '../../app/routes/auth/auth.service';
+// Import the Prisma mock before the service so Jest replaces PrismaClient
+// before auth.service loads it. This keeps unit tests independent of a real DB.
 import prismaMock from '../prisma-mock';
+const db = prismaMock as any;
+import { createUser, getCurrentUser, login, updateUser } from '../../app/routes/auth/auth.service';
 
 describe('AuthService', () => {
   describe('createUser', () => {
@@ -224,6 +227,20 @@ describe('AuthService', () => {
   });
 
   describe('updateUser', () => {
+    test('should allow keeping the current user email', async () => {
+      prismaMock.user.findUnique.mockResolvedValueOnce({ id: 123 } as any);
+      prismaMock.user.update.mockResolvedValue({
+        id: 123,
+        username: 'RealWorld',
+        email: 'realworld@me',
+        bio: null,
+        image: null,
+      } as any);
+      await expect(
+        updateUser({ email: 'realworld@me' }, 123),
+      ).resolves.toHaveProperty('token');
+    });
+
     test('should return a token', async () => {
       // Given
       const user = {
@@ -250,5 +267,39 @@ describe('AuthService', () => {
       // Then
       await expect(updateUser(user, user.id)).resolves.toHaveProperty('token');
     });
+  });
+});
+
+describe('AuthService additional branch coverage', () => {
+  test('createUser rejects an existing username when email is available', async () => {
+    db.user.findUnique
+      .mockResolvedValueOnce(null as any)
+      .mockResolvedValueOnce({ id: 22 } as any);
+    await expect(createUser({ email: 'new@example.com', username: 'taken', password: 'secret' } as any))
+      .rejects.toMatchObject({ errorCode: 422 });
+  });
+
+  test('createUser accepts optional image, bio and demo values', async () => {
+    db.user.findUnique.mockResolvedValue(null as any);
+    db.user.create.mockResolvedValue({
+      id: 23, email: 'optional@example.com', username: 'optional', bio: 'Bio', image: 'https://example.com/a.png',
+    } as any);
+    await expect(createUser({
+      email: 'optional@example.com', username: 'optional', password: 'secret',
+      bio: 'Bio', image: 'https://example.com/a.png', demo: true,
+    } as any)).resolves.toHaveProperty('token');
+    expect(db.user.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ bio: 'Bio', image: 'https://example.com/a.png', demo: true }),
+    }));
+  });
+
+  test('updateUser updates only supplied profile fields when password is omitted', async () => {
+    db.user.findUnique.mockResolvedValueOnce(null as any);
+    db.user.update.mockResolvedValue({
+      id: 23, email: 'user@example.com', username: 'new-name', bio: null, image: null,
+    } as any);
+    await expect(updateUser({ username: 'new-name' }, 23)).resolves.toHaveProperty('token');
+    const call = db.user.update.mock.calls[0][0] as any;
+    expect(call.data).toEqual({ username: 'new-name' });
   });
 });
