@@ -1,3 +1,4 @@
+﻿
 import * as bcrypt from 'bcryptjs';
 import { RegisterInput } from './register-input.model';
 import prisma from '../../../prisma/prisma-client';
@@ -8,21 +9,13 @@ import { User } from './user.model';
 
 const checkUserUniqueness = async (email: string, username: string) => {
   const existingUserByEmail = await prisma.user.findUnique({
-    where: {
-      email,
-    },
-    select: {
-      id: true,
-    },
+    where: { email },
+    select: { id: true },
   });
 
   const existingUserByUsername = await prisma.user.findUnique({
-    where: {
-      username,
-    },
-    select: {
-      id: true,
-    },
+    where: { username },
+    select: { id: true },
   });
 
   if (existingUserByEmail || existingUserByUsername) {
@@ -51,6 +44,17 @@ export const createUser = async (input: RegisterInput): Promise<RegisteredUser> 
 
   if (!password) {
     throw new HttpException(422, { errors: { password: ["can't be blank"] } });
+  }
+
+  // Validasi format email
+  const emailRegex = /^[^\s@]+@[^\s@]+$/;
+
+  if (!emailRegex.test(email)) {
+    throw new HttpException(422, {
+      errors: {
+        email: ['is invalid'],
+      },
+    });
   }
 
   await checkUserUniqueness(email, username);
@@ -94,9 +98,7 @@ export const login = async (userPayload: any) => {
   }
 
   const user = await prisma.user.findUnique({
-    where: {
-      email,
-    },
+    where: { email },
     select: {
       id: true,
       email: true,
@@ -130,9 +132,7 @@ export const login = async (userPayload: any) => {
 
 export const getCurrentUser = async (id: number) => {
   const user = (await prisma.user.findUnique({
-    where: {
-      id,
-    },
+    where: { id },
     select: {
       id: true,
       email: true,
@@ -157,6 +157,7 @@ export const updateUser = async (userPayload: any, id: number) => {
       where: { email },
       select: { id: true },
     });
+
     if (existingEmail && existingEmail.id !== id) {
       throw new HttpException(422, {
         errors: { email: ['has already been taken'] },
@@ -169,6 +170,7 @@ export const updateUser = async (userPayload: any, id: number) => {
       where: { username },
       select: { id: true },
     });
+
     if (existingUsername && existingUsername.id !== id) {
       throw new HttpException(422, {
         errors: { username: ['has already been taken'] },
@@ -181,9 +183,7 @@ export const updateUser = async (userPayload: any, id: number) => {
   }
 
   const user = await prisma.user.update({
-    where: {
-      id: id,
-    },
+    where: { id },
     data: {
       ...(email ? { email } : {}),
       ...(username ? { username } : {}),
@@ -205,3 +205,4 @@ export const updateUser = async (userPayload: any, id: number) => {
     token: generateToken(user.id),
   };
 };
+

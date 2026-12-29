@@ -1,14 +1,25 @@
+﻿
 import * as bcrypt from 'bcryptjs';
-// Import the Prisma mock before the service so Jest replaces PrismaClient
-// before auth.service loads it. This keeps unit tests independent of a real DB.
+
+// Import Prisma mock before the service
 import prismaMock from '../prisma-mock';
+
 const db = prismaMock as any;
-import { createUser, getCurrentUser, login, updateUser } from '../../app/routes/auth/auth.service';
+
+import {
+  createUser,
+  getCurrentUser,
+  login,
+  updateUser,
+} from '../../app/routes/auth/auth.service';
 
 describe('AuthService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   describe('createUser', () => {
-    test('should create new user ', async () => {
-      // Given
+    test('should create new user', async () => {
       const user = {
         id: 123,
         username: 'RealWorld',
@@ -27,16 +38,18 @@ describe('AuthService', () => {
         demo: false,
       };
 
-      // When
-      // @ts-ignore
-      prismaMock.user.create.mockResolvedValue(mockedResponse);
+      db.user.findUnique
+        .mockReset()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null);
 
-      // Then
+      db.user.create.mockReset();
+      db.user.create.mockResolvedValue(mockedResponse as any);
+
       await expect(createUser(user)).resolves.toHaveProperty('token');
     });
 
-    test('should throw an error when creating new user with empty username ', async () => {
-      // Given
+    test('should throw an error when creating new user with empty username', async () => {
       const user = {
         id: 123,
         username: ' ',
@@ -44,13 +57,14 @@ describe('AuthService', () => {
         password: '1234',
       };
 
-      // Then
-      const error = String({ errors: { username: ["can't be blank"] } });
+      const error = String({
+        errors: { username: ["can't be blank"] },
+      });
+
       await expect(createUser(user)).rejects.toThrow(error);
     });
 
-    test('should throw an error when creating new user with empty email ', async () => {
-      // Given
+    test('should throw an error when creating new user with empty email', async () => {
       const user = {
         id: 123,
         username: 'RealWorld',
@@ -58,13 +72,14 @@ describe('AuthService', () => {
         password: '1234',
       };
 
-      // Then
-      const error = String({ errors: { email: ["can't be blank"] } });
+      const error = String({
+        errors: { email: ["can't be blank"] },
+      });
+
       await expect(createUser(user)).rejects.toThrow(error);
     });
 
-    test('should throw an error when creating new user with empty password ', async () => {
-      // Given
+    test('should throw an error when creating new user with empty password', async () => {
       const user = {
         id: 123,
         username: 'RealWorld',
@@ -72,13 +87,14 @@ describe('AuthService', () => {
         password: ' ',
       };
 
-      // Then
-      const error = String({ errors: { password: ["can't be blank"] } });
+      const error = String({
+        errors: { password: ["can't be blank"] },
+      });
+
       await expect(createUser(user)).rejects.toThrow(error);
     });
 
-    test('should throw an exception when creating a new user with already existing user on same username ', async () => {
-      // Given
+    test('should throw an exception when creating a new user with already existing email', async () => {
       const user = {
         id: 123,
         username: 'RealWorld',
@@ -86,29 +102,52 @@ describe('AuthService', () => {
         password: '1234',
       };
 
-      const mockedExistingUser = {
+      db.user.findUnique.mockResolvedValueOnce({
+        id: 123,
+      } as any);
+
+      await expect(createUser(user)).rejects.toMatchObject({
+        errorCode: 422,
+      });
+
+      expect(db.user.create).not.toHaveBeenCalled();
+    });
+
+    test('should throw an exception when creating a new user with already existing username', async () => {
+      const user = {
         id: 123,
         username: 'RealWorld',
         email: 'realworld@me',
         password: '1234',
-        bio: null,
-        image: null,
-        token: '',
-        demo: false,
       };
 
-      // When
-      prismaMock.user.findUnique.mockResolvedValue(mockedExistingUser);
+      db.user.findUnique
+        .mockResolvedValueOnce(null as any)
+        .mockResolvedValueOnce({ id: 456 } as any);
 
-      // Then
-      const error = { email: ['has already been taken'] }.toString();
-      await expect(createUser(user)).rejects.toThrow(error);
+      await expect(createUser(user)).rejects.toMatchObject({
+        errorCode: 422,
+      });
+
+      expect(db.user.create).not.toHaveBeenCalled();
+    });
+
+    test('should reject invalid email format', async () => {
+      const user = {
+        id: 123,
+        username: 'RealWorld',
+        email: 'budi',
+        password: '1234',
+      };
+
+      await expect(createUser(user)).rejects.toMatchObject({
+        errorCode: 422,
+      });
     });
   });
 
   describe('login', () => {
     test('should return a token', async () => {
-      // Given
       const user = {
         email: 'realworld@me',
         password: '1234',
@@ -127,54 +166,53 @@ describe('AuthService', () => {
         demo: false,
       };
 
-      // When
-      prismaMock.user.findUnique.mockResolvedValue(mockedResponse);
+      db.user.findUnique.mockResolvedValue(mockedResponse as any);
 
-      // Then
       await expect(login(user)).resolves.toHaveProperty('token');
     });
 
     test('should throw an error when the email is empty', async () => {
-      // Given
       const user = {
         email: ' ',
         password: '1234',
       };
 
-      // Then
-      const error = String({ errors: { email: ["can't be blank"] } });
+      const error = String({
+        errors: { email: ["can't be blank"] },
+      });
+
       await expect(login(user)).rejects.toThrow(error);
     });
 
     test('should throw an error when the password is empty', async () => {
-      // Given
       const user = {
         email: 'realworld@me',
         password: ' ',
       };
 
-      // Then
-      const error = String({ errors: { password: ["can't be blank"] } });
+      const error = String({
+        errors: { password: ["can't be blank"] },
+      });
+
       await expect(login(user)).rejects.toThrow(error);
     });
 
     test('should throw an error when no user is found', async () => {
-      // Given
       const user = {
         email: 'realworld@me',
         password: '1234',
       };
 
-      // When
-      prismaMock.user.findUnique.mockResolvedValue(null);
+      db.user.findUnique.mockResolvedValue(null as any);
 
-      // Then
-      const error = String({ errors: { 'email or password': ['is invalid'] } });
+      const error = String({
+        errors: { 'email or password': ['is invalid'] },
+      });
+
       await expect(login(user)).rejects.toThrow(error);
     });
 
     test('should throw an error if the password is wrong', async () => {
-      // Given
       const user = {
         email: 'realworld@me',
         password: '1234',
@@ -193,18 +231,18 @@ describe('AuthService', () => {
         demo: false,
       };
 
-      // When
-      prismaMock.user.findUnique.mockResolvedValue(mockedResponse);
+      db.user.findUnique.mockResolvedValue(mockedResponse as any);
 
-      // Then
-      const error = String({ errors: { 'email or password': ['is invalid'] } });
+      const error = String({
+        errors: { 'email or password': ['is invalid'] },
+      });
+
       await expect(login(user)).rejects.toThrow(error);
     });
   });
 
   describe('getCurrentUser', () => {
     test('should return a token', async () => {
-      // Given
       const id = 123;
 
       const mockedResponse = {
@@ -218,42 +256,51 @@ describe('AuthService', () => {
         demo: false,
       };
 
-      // When
-      prismaMock.user.findUnique.mockResolvedValue(mockedResponse);
+      db.user.findUnique.mockResolvedValue(mockedResponse as any);
 
-      // Then
       await expect(getCurrentUser(id)).resolves.toHaveProperty('token');
     });
   });
 
   describe('updateUser', () => {
     test('should reject an email already used by another user', async () => {
-      prismaMock.user.findUnique.mockResolvedValueOnce({ id: 999 } as any);
+      db.user.findUnique.mockResolvedValueOnce({
+        id: 999,
+      } as any);
+
       await expect(
         updateUser({ email: 'taken@example.com' }, 123),
       ).rejects.toMatchObject({
         errorCode: 422,
-        message: { errors: { email: ['has already been taken'] } },
+        message: {
+          errors: {
+            email: ['has already been taken'],
+          },
+        },
       });
-      expect(prismaMock.user.update).not.toHaveBeenCalled();
+
+      expect(db.user.update).not.toHaveBeenCalled();
     });
 
     test('should allow keeping the current user email', async () => {
-      prismaMock.user.findUnique.mockResolvedValueOnce({ id: 123 } as any);
-      prismaMock.user.update.mockResolvedValue({
+      db.user.findUnique.mockResolvedValueOnce({
+        id: 123,
+      } as any);
+
+      db.user.update.mockResolvedValue({
         id: 123,
         username: 'RealWorld',
         email: 'realworld@me',
         bio: null,
         image: null,
       } as any);
+
       await expect(
         updateUser({ email: 'realworld@me' }, 123),
       ).resolves.toHaveProperty('token');
     });
 
     test('should return a token', async () => {
-      // Given
       const user = {
         id: 123,
         username: 'RealWorld',
@@ -272,51 +319,104 @@ describe('AuthService', () => {
         demo: false,
       };
 
-      // When
-      prismaMock.user.update.mockResolvedValue(mockedResponse);
+      db.user.update.mockResolvedValue(mockedResponse as any);
 
-      // Then
       await expect(updateUser(user, user.id)).resolves.toHaveProperty('token');
     });
   });
 });
 
 describe('AuthService additional branch coverage', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   test('createUser rejects an existing username when email is available', async () => {
     db.user.findUnique
       .mockResolvedValueOnce(null as any)
       .mockResolvedValueOnce({ id: 22 } as any);
-    await expect(createUser({ email: 'new@example.com', username: 'taken', password: 'secret' } as any))
-      .rejects.toMatchObject({ errorCode: 422 });
+
+    await expect(
+      createUser({
+        email: 'new@example.com',
+        username: 'taken',
+        password: 'secret',
+      } as any),
+    ).rejects.toMatchObject({
+      errorCode: 422,
+    });
   });
 
   test('createUser accepts optional image, bio and demo values', async () => {
-    db.user.findUnique.mockResolvedValue(null as any);
+    db.user.findUnique
+      .mockResolvedValueOnce(null as any)
+      .mockResolvedValueOnce(null as any);
+
     db.user.create.mockResolvedValue({
-      id: 23, email: 'optional@example.com', username: 'optional', bio: 'Bio', image: 'https://example.com/a.png',
+      id: 23,
+      email: 'optional@example.com',
+      username: 'optional',
+      bio: 'Bio',
+      image: 'https://example.com/a.png',
     } as any);
-    await expect(createUser({
-      email: 'optional@example.com', username: 'optional', password: 'secret',
-      bio: 'Bio', image: 'https://example.com/a.png', demo: true,
-    } as any)).resolves.toHaveProperty('token');
-    expect(db.user.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ bio: 'Bio', image: 'https://example.com/a.png', demo: true }),
-    }));
+
+    await expect(
+      createUser({
+        email: 'optional@example.com',
+        username: 'optional',
+        password: 'secret',
+        bio: 'Bio',
+        image: 'https://example.com/a.png',
+        demo: true,
+      } as any),
+    ).resolves.toHaveProperty('token');
+
+    expect(db.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          bio: 'Bio',
+          image: 'https://example.com/a.png',
+          demo: true,
+        }),
+      }),
+    );
   });
 
   test('updateUser rejects a username already used by another user', async () => {
-    db.user.findUnique.mockResolvedValueOnce({ id: 99 } as any);
-    await expect(updateUser({ username: 'taken' }, 23)).rejects.toMatchObject({ errorCode: 422 });
+    db.user.findUnique.mockResolvedValueOnce({
+      id: 99,
+    } as any);
+
+    await expect(
+      updateUser({ username: 'taken' }, 23),
+    ).rejects.toMatchObject({
+      errorCode: 422,
+    });
+
     expect(db.user.update).not.toHaveBeenCalled();
   });
 
   test('updateUser updates only supplied profile fields when password is omitted', async () => {
     db.user.findUnique.mockResolvedValueOnce(null as any);
+
     db.user.update.mockResolvedValue({
-      id: 23, email: 'user@example.com', username: 'new-name', bio: null, image: null,
+      id: 23,
+      email: 'user@example.com',
+      username: 'new-name',
+      bio: null,
+      image: null,
     } as any);
-    await expect(updateUser({ username: 'new-name' }, 23)).resolves.toHaveProperty('token');
+
+    await expect(
+      updateUser({ username: 'new-name' }, 23),
+    ).resolves.toHaveProperty('token');
+
     const call = db.user.update.mock.calls[0][0] as any;
-    expect(call.data).toEqual({ username: 'new-name' });
+
+    expect(call.data).toEqual({
+      username: 'new-name',
+    });
   });
 });
+
+
